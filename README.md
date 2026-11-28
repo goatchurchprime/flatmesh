@@ -19,10 +19,27 @@ official FreeCAD subproject.
 
 ## Install
 
-Once wheels are published:
+From PyPI, once the project is published there:
 
 ```console
 python -m pip install flatmesh
+```
+
+Until then, download the wheel matching your Python version, operating system,
+and CPU from the [0.1.0 alpha release](https://github.com/goatchurchprime/flatmesh/releases/tag/0.1.0),
+then install it by filename:
+
+```console
+python -m pip install ./flatmesh-0.1.0-<python>-<abi>-<platform>.whl
+```
+
+Blender uses its own Python environment. Run the same command with Blender's
+bundled Python executable, or package the matching wheel's installed contents
+with the add-on. Installing into an unrelated system Python does not make the
+module visible to Blender. Add-on code itself uses the ordinary import:
+
+```python
+import flatmesh
 ```
 
 For a source checkout, a C++ compiler, CMake, Eigen 3.4, and the Python build
