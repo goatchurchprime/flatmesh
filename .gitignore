@@ -1,0 +1,8 @@
+/.pytest_cache/
+/_skbuild/
+/build/
+/dist/
+/result
+*.egg-info/
+*.so
+__pycache__/
