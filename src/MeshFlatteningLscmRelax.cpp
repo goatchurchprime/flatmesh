@@ -583,16 +583,18 @@ ColMat<double, 3> LscmRelax::get_flat_vertices_3D()
 
 void LscmRelax::set_position(Eigen::VectorXd sol)
 {
-    for (long i=0; i < this->vertices.size(); i++)
+    for (std::size_t i = 0; i < this->old_order.size(); i++)
     {
-        if (sol.size() > i * 2 + 1)
-            this->flat_vertices.col(this->old_order[i]) << sol[i * 2], sol[i * 2 + 1];
+        const Eigen::Index solution_index = static_cast<Eigen::Index>(i) * 2;
+        if (sol.size() > solution_index + 1)
+            this->flat_vertices.col(this->old_order[i])
+                << sol[solution_index], sol[solution_index + 1];
     }
 }
 
 void LscmRelax::set_shift(Eigen::VectorXd sol)
 {
-    for (long i=0; i < this->vertices.size(); i++)
+    for (Eigen::Index i = 0; i < this->flat_vertices.cols(); i++)
     {
         if (sol.size() > i * 2 + 1)
             this->flat_vertices.col(i) += Vector2(sol[i * 2], sol[i * 2 + 1]);
