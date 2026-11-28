@@ -35,6 +35,7 @@
 #endif
 
 #include <Eigen/SparseCholesky>
+#include <Eigen/SparseLU>
 
 #include "MeshFlatteningLscmRelax.h"
 
@@ -286,9 +287,16 @@ void LscmRelax::relax(double weight)
     // rhs +=  K_g * Eigen::VectorXd::Ones(K_g.rows());
 
     // solve linear system (privately store the value for guess in next step)
-    Eigen::SimplicialLDLT<spMat, Eigen::Lower> solver;
+    // The Lagrange-multiplier rows make this a symmetric indefinite KKT
+    // system. SimplicialLDLT is only suitable for positive/negative
+    // semidefinite systems and can produce non-finite results here.
+    Eigen::SparseLU<spMat> solver;
     solver.compute(K_g);
+    if (solver.info() != Eigen::Success)
+        throw std::runtime_error("FEM relaxation factorization failed");
     this->sol = solver.solve(-rhs);
+    if (solver.info() != Eigen::Success || !this->sol.allFinite())
+        throw std::runtime_error("FEM relaxation solve failed");
     this->set_shift(this->sol.head(this->vertices.cols() * 2) * weight);
     this->set_q_l_m();
 }
